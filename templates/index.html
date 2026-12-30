@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Caixa — Vocal Acorde Solene</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-bg">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 18V5l10-2v13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="17" cy="16" r="2" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <p class="brand-kicker">Vocal Acorde Solene · Paratibe II</p>
+            <h1 class="brand-title">Controle de Caixa</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <label class="year-label" for="yearSelect">Ano</label>
+          <select id="yearSelect" class="year-select">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <nav class="tabs" aria-label="Seções">
+        <button class="tab active" data-tab="resumo">Resumo Geral</button>
+        <button class="tab" data-tab="dashboard">Dashboard</button>
+        <button class="tab" data-tab="Soprano">Soprano</button>
+        <button class="tab" data-tab="Contralto">Contralto</button>
+        <button class="tab" data-tab="Tenor">Tenor</button>
+        <button class="tab" data-tab="Baixo">Baixo</button>
+        <button class="tab" data-tab="contribuicao">Contribuição</button>
+        <button class="tab" data-tab="lanches">Lanches</button>
+        <button class="tab" data-tab="saidas">Saídas</button>
+      </nav>
+
+      <!-- RESUMO -->
+      <section id="tab-resumo" class="tab-panel active">
+        <div class="summary-cards">
+          <div class="stat-card">
+            <p class="stat-label">Entradas (ano)</p>
+            <p class="stat-value" id="statEntradas">R$ 0,00</p>
+            <p class="stat-note">Sopranos + Contraltos + Tenores + Baixos + Contribuições + Lanches</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Saídas (ano)</p>
+            <p class="stat-value stat-value-out" id="statSaidas">R$ 0,00</p>
+            <p class="stat-note">Despesas registradas</p>
+          </div>
+          <div class="stat-card stat-card-balance">
+            <p class="stat-label">Saldo acumulado</p>
+            <p class="stat-value" id="statSaldo">R$ 0,00</p>
+            <p class="stat-note">Entradas − Saídas</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Resumo mensal</h2>
+              <p class="panel-sub">Consolidado das quatro vozes, contribuições, lanches e despesas.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table summary-table" id="summaryTable">
+              <thead>
+                <tr>
+                  <th>Mês</th>
+                  <th class="num">Soprano</th>
+                  <th class="num">Contralto</th>
+                  <th class="num">Tenor</th>
+                  <th class="num">Baixo</th>
+                  <th class="num">Contribuição</th>
+                  <th class="num">Lanches</th>
+                  <th class="num col-entradas">Entradas</th>
+                  <th class="num col-saidas">Saídas</th>
+                  <th class="num col-saldo">Saldo</th>
+                  <th class="num col-acum">Acumulado</th>
+                </tr>
+              </thead>
+              <tbody id="summaryBody">
+              </tbody>
+              <tfoot id="summaryFoot">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD / RELATÓRIO -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="panel-header panel-header-row dashboard-header">
+          <div>
+            <p class="panel-kicker">Visão geral</p>
+            <h2 class="panel-title">Dashboard &amp; Relatório</h2>
+            <p class="panel-sub">Acompanhe os números do ano e gere um relatório para impressão ou exportação.</p>
+          </div>
+          <div class="panel-actions report-actions">
+            <button class="btn btn-secondary" id="btnExportCsv">Exportar CSV</button>
+            <button class="btn btn-primary" id="btnPrintReport">Imprimir / Salvar PDF</button>
+          </div>
+        </div>
+
+        <div class="summary-cards dashboard-cards">
+          <div class="stat-card">
+            <p class="stat-label">Total de entradas</p>
+            <p class="stat-value" id="dashEntradas">R$ 0,00</p>
+            <p class="stat-note" id="dashEntradasNote">No ano selecionado</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Total de saídas</p>
+            <p class="stat-value stat-value-out" id="dashSaidas">R$ 0,00</p>
+            <p class="stat-note" id="dashSaidasNote">Despesas registradas</p>
+          </div>
+          <div class="stat-card stat-card-balance">
+            <p class="stat-label">Saldo do ano</p>
+            <p class="stat-value" id="dashSaldo">R$ 0,00</p>
+            <p class="stat-note" id="dashSaldoNote">Entradas − Saídas</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Mês com maior entrada</p>
+            <p class="stat-value stat-value-sm" id="dashMelhorMes">—</p>
+            <p class="stat-note" id="dashMelhorMesNote">—</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title panel-title-sm">Entradas x Saídas por mês</h2>
+                <p class="panel-sub">Comparativo mensal do ano selecionado.</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div id="chartMonthly" class="bar-chart" aria-label="Gráfico mensal" role="img"></div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot legend-dot-in"></span>Entradas</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-out"></span>Saídas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title panel-title-sm">Entradas por fonte</h2>
+                <p class="panel-sub">Participação de cada fonte no total anual.</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div id="chartSources" class="source-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid dashboard-grid-bottom">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title panel-title-sm">Despesas por categoria</h2>
+                <p class="panel-sub">Onde o caixa foi utilizado.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table report-table">
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th class="num">Qtd.</th>
+                    <th class="num">Total</th>
+                    <th class="num">% das saídas</th>
+                  </tr>
+                </thead>
+                <tbody id="categoryReportBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title panel-title-sm">Relatório consolidado (anual)</h2>
+                <p class="panel-sub">Resumo para prestação de contas.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table report-table">
+                <thead>
+                  <tr>
+                    <th>Fonte / Item</th>
+                    <th class="num">Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="consolidatedReportBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel report-print-block" id="reportPrintBlock">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Relatório para impressão</p>
+              <h2 class="panel-title panel-title-sm">Demonstrativo mensal — <span id="reportYearLabel">2026</span></h2>
+              <p class="panel-sub">Vocal Acorde Solene · Paratibe II</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table summary-table" id="reportTable">
+              <thead>
+                <tr>
+                  <th>Mês</th>
+                  <th class="num">Soprano</th>
+                  <th class="num">Contralto</th>
+                  <th class="num">Tenor</th>
+                  <th class="num">Baixo</th>
+                  <th class="num">Contribuição</th>
+                  <th class="num">Lanches</th>
+                  <th class="num col-entradas">Entradas</th>
+                  <th class="num col-saidas">Saídas</th>
+                  <th class="num col-saldo">Saldo</th>
+                  <th class="num col-acum">Acumulado</th>
+                </tr>
+              </thead>
+              <tbody id="reportBody"></tbody>
+              <tfoot id="reportFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOICE SECTIONS (Soprano/Contralto/Tenor/Baixo) -->
+      <section id="tab-voice" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header panel-header-row">
+            <div>
+              <p class="panel-kicker" id="voiceKicker">Recebimentos mensais</p>
+              <h2 class="panel-title" id="voiceTitle">Soprano</h2>
+              <p class="panel-sub">Clique em um valor para editar. As alterações são salvas automaticamente.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" id="btnAddMember">
+                <span class="btn-icon">+</span> Adicionar nome
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table members-table" id="voiceTable">
+              <thead>
+                <tr>
+                  <th class="col-num">Nº</th>
+                  <th class="col-name">Nome</th>
+                  <th class="num">Jan</th>
+                  <th class="num">Fev</th>
+                  <th class="num">Mar</th>
+                  <th class="num">Abr</th>
+                  <th class="num">Mai</th>
+                  <th class="num">Jun</th>
+                  <th class="num">Jul</th>
+                  <th class="num">Ago</th>
+                  <th class="num">Set</th>
+                  <th class="num">Out</th>
+                  <th class="num">Nov</th>
+                  <th class="num">Dez</th>
+                  <th class="num col-total">Total</th>
+                  <th class="col-actions"></th>
+                </tr>
+              </thead>
+              <tbody id="voiceBody">
+              </tbody>
+              <tfoot id="voiceFoot">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTRIBUICAO / LANCHES -->
+      <section id="tab-people" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header panel-header-row">
+            <div>
+              <p class="panel-kicker">Recebimentos mensais</p>
+              <h2 class="panel-title" id="peopleTitle">Contribuição</h2>
+              <p class="panel-sub">Registre os valores recebidos por mês. Clique para editar.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" id="btnAddPerson">
+                <span class="btn-icon">+</span> Adicionar nome
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table members-table" id="peopleTable">
+              <thead>
+                <tr>
+                  <th class="col-num">Nº</th>
+                  <th class="col-name">Nome</th>
+                  <th class="num">Jan</th>
+                  <th class="num">Fev</th>
+                  <th class="num">Mar</th>
+                  <th class="num">Abr</th>
+                  <th class="num">Mai</th>
+                  <th class="num">Jun</th>
+                  <th class="num">Jul</th>
+                  <th class="num">Ago</th>
+                  <th class="num">Set</th>
+                  <th class="num">Out</th>
+                  <th class="num">Nov</th>
+                  <th class="num">Dez</th>
+                  <th class="num col-total">Total</th>
+                  <th class="col-actions"></th>
+                </tr>
+              </thead>
+              <tbody id="peopleBody">
+              </tbody>
+              <tfoot id="peopleFoot">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAIDAS -->
+      <section id="tab-saidas" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header panel-header-row">
+            <div>
+              <p class="panel-kicker">Despesas do coral</p>
+              <h2 class="panel-title">Registro de Saídas</h2>
+              <p class="panel-sub">Registre cada despesa em uma linha. O resumo agrupa por mês automaticamente.</p>
+            </div>
+            <div class="panel-actions">
+              <div class="total-pill">
+                <span class="total-pill-label">Total do ano</span>
+                <span class="total-pill-value" id="expensesTotal">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="expense-form" id="expenseForm">
+            <div class="form-field">
+              <label for="expDate">Data</label>
+              <input type="date" id="expDate" required>
+            </div>
+            <div class="form-field form-field-wide">
+              <label for="expDesc">Descrição</label>
+              <input type="text" id="expDesc" placeholder="Ex.: Presente, material, transporte..." required>
+            </div>
+            <div class="form-field">
+              <label for="expCat">Categoria</label>
+              <input type="text" id="expCat" placeholder="Ex.: Agenda, Lanche..." list="catSuggestions">
+              <datalist id="catSuggestions">
+                <option value="Agenda">
+                <option value="Lanche">
+                <option value="Presente">
+                <option value="Material">
+                <option value="Transporte">
+                <option value="Outros">
+              </datalist>
+            </div>
+            <div class="form-field">
+              <label for="expAmount">Valor (R$)</label>
+              <input type="number" id="expAmount" min="0" step="0.01" placeholder="0,00" required>
+            </div>
+            <div class="form-field form-field-wide">
+              <label for="expNotes">Observações</label>
+              <input type="text" id="expNotes" placeholder="Opcional">
+            </div>
+            <div class="form-field form-field-action">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-primary" id="btnSaveExpense">Registrar saída</button>
+            </div>
+          </form>
+          <div id="expenseEditHint" class="edit-hint" style="display:none;">
+            Editando lançamento. <button type="button" class="link-btn" id="btnCancelEdit">Cancelar edição</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table expenses-table" id="expensesTable">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th class="num">Valor (R$)</th>
+                  <th class="num">Mês</th>
+                  <th>Observações</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="expensesBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Controle de Caixa — Vocal Acorde Solene · Dados salvos localmente no banco de dados <code>controle_caixa.db</code></p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
