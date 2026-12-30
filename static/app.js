@@ -771,13 +771,21 @@
     $('chartMonthly').innerHTML = months.map(m => {
       const ent = Number(m.entradas || 0);
       const sai = Number(m.saidas || 0);
-      const hIn = Math.max(ent > 0 ? 4 : 2, Math.round((ent / maxVal) * 210));
-      const hOut = Math.max(sai > 0 ? 4 : 2, Math.round((sai / maxVal) * 210));
+      const hIn = Math.max(ent > 0 ? 4 : 2, Math.round((ent / maxVal) * 190));
+      const hOut = Math.max(sai > 0 ? 4 : 2, Math.round((sai / maxVal) * 190));
+      const inLabel = ent > 0 ? fmtNumber(ent) : '';
+      const outLabel = sai > 0 ? fmtNumber(sai) : '';
       return `
         <div class="bar-group">
           <div class="bars">
-            <div class="bar bar-in" style="height:${hIn}px" title="Entradas: ${fmtBRL(ent)}"></div>
-            <div class="bar bar-out" style="height:${hOut}px" title="Saídas: ${fmtBRL(sai)}"></div>
+            <div class="bar-col">
+              <span class="bar-num bar-num-in" title="Entradas: ${fmtBRL(ent)}">${inLabel}</span>
+              <div class="bar bar-in" style="height:${hIn}px" title="Entradas: ${fmtBRL(ent)}"></div>
+            </div>
+            <div class="bar-col">
+              <span class="bar-num bar-num-out" title="Saídas: ${fmtBRL(sai)}">${outLabel}</span>
+              <div class="bar bar-out" style="height:${hOut}px" title="Saídas: ${fmtBRL(sai)}"></div>
+            </div>
           </div>
           <div class="bar-label">${m.month_name}</div>
         </div>
