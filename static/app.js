@@ -985,12 +985,24 @@
     if (btnPrint) btnPrint.addEventListener('click', printReport);
   }
 
+  function populateYears() {
+    const sel = $('yearSelect');
+    const start = 2026;
+    const end = Math.max(new Date().getFullYear() + 5, 2036);
+    const current = 2026; // ano padrão dos dados importados
+    let html = '';
+    for (let y = start; y <= end; y++) {
+      html += `<option value="${y}" ${y === current ? 'selected' : ''}>${y}</option>`;
+    }
+    sel.innerHTML = html;
+    sel.value = String(current);
+    state.year = current;
+  }
+
   function init() {
     bindEvents();
     $('expDate').value = todayISO();
-    // default year: 2026 (matches data)
-    $('yearSelect').value = '2026';
-    state.year = 2026;
+    populateYears();
     showTab('resumo');
   }
 
