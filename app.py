@@ -553,6 +553,43 @@ def summary():
     ).fetchall()
     expenses = {r["month"]: float(r["total"]) for r in exp_rows2 if r["month"] is not None}
 
+    # carryover from previous years
+    prev_voice = db.execute(
+        """
+        SELECT COALESCE(SUM(vp.amount),0) as total
+        FROM voice_payments vp
+        WHERE vp.year < ?
+        """,
+        (year,),
+    ).fetchone()["total"]
+    prev_contrib = db.execute(
+        """
+        SELECT COALESCE(SUM(p.amount),0) as total
+        FROM contribution_payments p
+        JOIN contribution_people pe ON pe.id = p.person_id
+        WHERE pe.year < ?
+        """,
+        (year,),
+    ).fetchone()["total"]
+    prev_snacks = db.execute(
+        """
+        SELECT COALESCE(SUM(p.amount),0) as total
+        FROM snack_payments p
+        JOIN snack_people pe ON pe.id = p.person_id
+        WHERE pe.year < ?
+        """,
+        (year,),
+    ).fetchone()["total"]
+    prev_expenses = db.execute(
+        """
+        SELECT COALESCE(SUM(amount),0) as total
+        FROM expenses
+        WHERE date IS NOT NULL AND CAST(substr(date,1,4) AS INTEGER) < ?
+        """,
+        (year,),
+    ).fetchone()["total"]
+    carryover = float(prev_voice or 0) + float(prev_contrib or 0) + float(prev_snacks or 0) - float(prev_expenses or 0)
+
     months_data = []
     total_entradas = 0.0
     total_saidas = 0.0
@@ -574,7 +611,8 @@ def summary():
         total_saidas += row["saidas"]
         months_data.append(row)
 
-    running = 0.0
+    # cumulative balance (includes carryover from previous years)
+    running = carryover
     for row in months_data:
         running += row["saldo"]
         row["saldo_acumulado"] = running
@@ -589,9 +627,11 @@ def summary():
         "entradas": total_entradas,
         "saidas": total_saidas,
         "saldo": total_entradas - total_saidas,
+        "saldo_acumulado": carryover + (total_entradas - total_saidas),
+        "saldo_anterior": carryover,
     }
 
-    return jsonify({"year": year, "months": months_data, "totals": totals})
+    return jsonify({"year": year, "carryover": carryover, "months": months_data, "totals": totals})
 
 
 # ---- Members / voice payments ----

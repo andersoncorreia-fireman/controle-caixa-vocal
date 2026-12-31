@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   'use strict';
 
   const MONTHS = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
@@ -153,10 +153,37 @@
   function renderSummary(data) {
     $('statEntradas').textContent = fmtBRL(data.totals.entradas);
     $('statSaidas').textContent = fmtBRL(data.totals.saidas);
-    $('statSaldo').textContent = fmtBRL(data.totals.saldo);
+    const saldoAcum = (data.totals.saldo_acumulado != null) ? data.totals.saldo_acumulado : data.totals.saldo;
+    $('statSaldo').textContent = fmtBRL(saldoAcum);
+    const carryover = Number(data.carryover || 0);
+    const statNote = document.querySelector('#tab-resumo .stat-card-balance .stat-note');
+    if (statNote) {
+      statNote.textContent = carryover !== 0
+        ? `Inclui saldo anterior de ${fmtBRL(carryover)}`
+        : 'Entradas − Saídas';
+    }
 
     const tbody = $('summaryBody');
-    tbody.innerHTML = data.months.map(row => {
+    let carryoverRow = '';
+    if (carryover !== 0) {
+      const cls = carryover > 0 ? 'positive' : 'negative';
+      carryoverRow = `
+        <tr class="carryover-row">
+          <td><strong>Saldo anterior</strong></td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num" style="color:#A8B5B2">—</td>
+          <td class="num ${cls}">${fmtBRL(carryover)}</td>
+          <td class="num ${cls}">${fmtBRL(carryover)}</td>
+        </tr>
+      `;
+    }
+    tbody.innerHTML = carryoverRow + data.months.map(row => {
       const saldoClass = row.saldo > 0 ? 'positive' : (row.saldo < 0 ? 'negative' : '');
       const acumClass = row.saldo_acumulado > 0 ? 'positive' : (row.saldo_acumulado < 0 ? 'negative' : '');
       return `
@@ -177,6 +204,7 @@
     }).join('');
 
     const t = data.totals;
+    const saldoAcumTotal = (t.saldo_acumulado != null) ? t.saldo_acumulado : t.saldo;
     $('summaryFoot').innerHTML = `
       <tr>
         <td class="foot-label">Total anual</td>
@@ -189,7 +217,7 @@
         <td class="num col-entradas">${fmtBRL(t.entradas)}</td>
         <td class="num col-saidas">${fmtBRL(t.saidas)}</td>
         <td class="num col-saldo">${fmtBRL(t.saldo)}</td>
-        <td class="num col-acum">${fmtBRL(t.saldo)}</td>
+        <td class="num col-acum">${fmtBRL(saldoAcumTotal)}</td>
       </tr>
     `;
   }
@@ -739,12 +767,16 @@
 
   function renderDashboard(summary, expenses) {
     const t = summary.totals;
+    const carryover = Number(summary.carryover || t.saldo_anterior || 0);
+    const saldoAcum = (t.saldo_acumulado != null) ? t.saldo_acumulado : (t.saldo + carryover);
     $('dashEntradas').textContent = fmtBRL(t.entradas);
     $('dashSaidas').textContent = fmtBRL(t.saidas);
-    $('dashSaldo').textContent = fmtBRL(t.saldo);
+    $('dashSaldo').textContent = fmtBRL(saldoAcum);
     $('dashEntradasNote').textContent = `No ano de ${summary.year}`;
     $('dashSaidasNote').textContent = `${expenses.length} lançamento(s) no ano`;
-    $('dashSaldoNote').textContent = t.saldo >= 0 ? 'Saldo positivo' : 'Saldo negativo';
+    $('dashSaldoNote').textContent = carryover !== 0
+      ? `Inclui saldo anterior de ${fmtBRL(carryover)}`
+      : (t.saldo >= 0 ? 'Saldo positivo no ano' : 'Saldo negativo no ano');
 
     // best month
     let best = null;
@@ -859,15 +891,17 @@
 
   function renderConsolidatedReport(t) {
     const rows = [
+      ['Saldo anterior (ano anterior)', t.saldo_anterior || 0],
       ['Soprano', t.soprano],
       ['Contralto', t.contralto],
       ['Tenor', t.tenor],
       ['Baixo', t.baixo],
       ['Contribuição', t.contribuicao],
       ['Lanches', t.lanches],
-      ['TOTAL DE ENTRADAS', t.entradas, true],
-      ['TOTAL DE SAÍDAS', t.saidas, true, 'out'],
-      ['SALDO FINAL', t.saldo, true, 'balance'],
+      ['TOTAL DE ENTRADAS (ANO)', t.entradas, true],
+      ['TOTAL DE SAÍDAS (ANO)', t.saidas, true, 'out'],
+      ['SALDO DO ANO', t.saldo, true, 'balance'],
+      ['SALDO ACUMULADO', (t.saldo_acumulado != null ? t.saldo_acumulado : t.saldo), true, 'balance'],
     ];
     $('consolidatedReportBody').innerHTML = rows.map(([label, val, bold, kind]) => {
       const style = kind === 'out' ? 'color:#A44A43;' : (kind === 'balance' ? 'color:#1F5C4E;' : '');
@@ -883,8 +917,21 @@
 
   function renderReportTable(summary) {
     $('reportYearLabel').textContent = summary.year;
+    const carryover = Number(summary.carryover || 0);
     const tbody = $('reportBody');
-    tbody.innerHTML = summary.months.map(row => {
+    let carryoverRow = '';
+    if (carryover !== 0) {
+      const cls = carryover > 0 ? 'positive' : 'negative';
+      carryoverRow = `
+        <tr>
+          <td><strong>Saldo anterior</strong></td>
+          <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+          <td class="num">—</td><td class="num">—</td>
+          <td class="num ${cls}">${fmtBRL(carryover)}</td>
+          <td class="num ${cls}">${fmtBRL(carryover)}</td>
+        </tr>`;
+    }
+    tbody.innerHTML = carryoverRow + summary.months.map(row => {
       const saldoClass = row.saldo > 0 ? 'positive' : (row.saldo < 0 ? 'negative' : '');
       const acumClass = row.saldo_acumulado > 0 ? 'positive' : (row.saldo_acumulado < 0 ? 'negative' : '');
       return `
@@ -905,6 +952,7 @@
     }).join('');
 
     const t = summary.totals;
+    const saldoAcumTotal = (t.saldo_acumulado != null) ? t.saldo_acumulado : t.saldo;
     $('reportFoot').innerHTML = `
       <tr>
         <td class="foot-label">Total anual</td>
@@ -917,7 +965,7 @@
         <td class="num col-entradas">${fmtBRL(t.entradas)}</td>
         <td class="num col-saidas">${fmtBRL(t.saidas)}</td>
         <td class="num col-saldo">${fmtBRL(t.saldo)}</td>
-        <td class="num col-acum">${fmtBRL(t.saldo)}</td>
+        <td class="num col-acum">${fmtBRL(saldoAcumTotal)}</td>
       </tr>
     `;
   }
@@ -927,14 +975,19 @@
       const rows = [
         ['Relatório Controle de Caixa - Vocal Acorde Solene Paratibe II'],
         ['Ano', summary.year],
+        ['Saldo anterior', summary.carryover || 0],
         [],
         ['Mês','Soprano','Contralto','Tenor','Baixo','Contribuição','Lanches','Entradas','Saídas','Saldo','Saldo Acumulado']
       ];
+      if ((summary.carryover || 0) !== 0) {
+        rows.push(['SALDO ANTERIOR', '', '', '', '', '', '', '', '', summary.carryover || 0, summary.carryover || 0]);
+      }
       summary.months.forEach(m => {
         rows.push([m.month_name, m.soprano, m.contralto, m.tenor, m.baixo, m.contribuicao, m.lanches, m.entradas, m.saidas, m.saldo, m.saldo_acumulado]);
       });
       const t = summary.totals;
-      rows.push(['TOTAL', t.soprano, t.contralto, t.tenor, t.baixo, t.contribuicao, t.lanches, t.entradas, t.saidas, t.saldo, t.saldo]);
+      const saldoAcumTotal = (t.saldo_acumulado != null) ? t.saldo_acumulado : t.saldo;
+      rows.push(['TOTAL', t.soprano, t.contralto, t.tenor, t.baixo, t.contribuicao, t.lanches, t.entradas, t.saidas, t.saldo, saldoAcumTotal]);
       const csv = rows.map(r => r.map(v => {
         const s = String(v ?? '');
         return /[;"\n,]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -1013,3 +1066,4 @@
   }
 
 })();
+
